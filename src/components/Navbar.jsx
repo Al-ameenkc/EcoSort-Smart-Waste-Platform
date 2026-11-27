@@ -63,11 +63,6 @@ const Navbar = () => {
     }
   };
 
-  const handleScanAnother = () => {
-    setIsSidebarOpen(false); 
-    setIsSnapModalOpen(true); 
-  };
-
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   // --- ANIMATION STYLES ---
@@ -208,7 +203,7 @@ const Navbar = () => {
       </div>
 
       <SnapSortModal isOpen={isSnapModalOpen} onClose={() => setIsSnapModalOpen(false)} onImageSelect={handleImageSelected} />
-      <SnapSortSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} image={selectedImage} onScanAgain={handleScanAnother} />
+      <SnapSortSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} image={selectedImage} />
     </>
   );
 };

@@ -45,8 +45,62 @@ You are Eco-AI, the official assistant for KanemWaste, a smart waste management 
 `;
 
 const SNAP_SORT_INSTRUCTION = `You are SnapSort, a waste identification assistant for KanemWaste in Abuja, Nigeria.
-Analyze the image and return ONLY valid JSON with keys: itemName, isRecyclable (boolean), confidence (0-100), reasoning (string), handlingTips (string array).
+Analyze the uploaded image carefully and return ONLY valid JSON.
+
+Required keys:
+- itemName (string): specific name of the waste item
+- isRecyclable (boolean)
+- reasoning (string): brief explanation of what you see and why
+- handlingTips (string array): practical recycling/disposal tips for Nigeria
+- confidenceFactors (object): honest 0-1 scores based ONLY on what is visible
+  - imageClarity: 1 = sharp/well-lit, 0 = blurry/dark/noisy
+  - identificationCertainty: 1 = you are sure of the exact item, 0 = guessing among several possibilities
+  - keyFeatureVisibility: 1 = logos/labels/shape clearly visible, 0 = occluded/partial/unclear
+
+Confidence rules:
+- Score each factor independently from visual evidence. Do NOT invent high scores.
+- If the image is unclear, partial, or ambiguous, lower identificationCertainty.
+- Do NOT output a top-level "confidence" field — it is computed from confidenceFactors.
 Focus on PET bottles, plastics, cartons, and common household waste in Nigeria.`;
+
+/** Deterministic match % from model visual-evidence factors (not a free-form guess). */
+export const computeMatchConfidence = (factors = {}) => {
+  const clamp01 = (n) => {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return 0;
+    return Math.min(1, Math.max(0, v));
+  };
+
+  const imageClarity = clamp01(factors.imageClarity);
+  const identificationCertainty = clamp01(factors.identificationCertainty);
+  const keyFeatureVisibility = clamp01(factors.keyFeatureVisibility);
+
+  // Identification certainty weighs most; clarity/features support the score.
+  const raw =
+    identificationCertainty * 0.55 +
+    imageClarity * 0.25 +
+    keyFeatureVisibility * 0.2;
+
+  return Math.round(Math.min(99, Math.max(1, raw * 100)));
+};
+
+const normalizeIdentifyResult = (parsed) => {
+  const factors = parsed.confidenceFactors || {};
+  const confidence = computeMatchConfidence(factors);
+
+  return {
+    itemName: parsed.itemName || 'Unknown item',
+    isRecyclable: Boolean(parsed.isRecyclable),
+    reasoning: parsed.reasoning || '',
+    handlingTips: Array.isArray(parsed.handlingTips) ? parsed.handlingTips : [],
+    confidenceFactors: {
+      imageClarity: Number(factors.imageClarity) || 0,
+      identificationCertainty: Number(factors.identificationCertainty) || 0,
+      keyFeatureVisibility: Number(factors.keyFeatureVisibility) || 0,
+    },
+    confidence,
+  };
+};
 
 let aiRequestInFlight = false;
 
@@ -90,7 +144,7 @@ const getBase64Image = async (input) => {
   }
 };
 
-async function callMySecureAPI(messages, jsonMode = false) {
+async function callMySecureAPI(messages, jsonMode = false, options = {}) {
   if (aiRequestInFlight) {
     throw new Error('An AI request is already in progress. Please wait for it to finish.');
   }
@@ -104,6 +158,7 @@ async function callMySecureAPI(messages, jsonMode = false) {
       body: JSON.stringify({
         messages,
         response_format: jsonMode ? { type: 'json_object' } : undefined,
+        temperature: options.temperature,
       }),
     });
 
@@ -143,15 +198,15 @@ export const identifyWaste = async (imageInput) => {
         content: [
           {
             type: 'text',
-            text: 'Identify this item. Return JSON: { "itemName": "...", "isRecyclable": true/false, "confidence": 0-100, "reasoning": "...", "handlingTips": ["..."] }',
+            text: 'Identify this waste item from the image. Return JSON with itemName, isRecyclable, reasoning, handlingTips, and confidenceFactors { imageClarity, identificationCertainty, keyFeatureVisibility } each from 0 to 1 based on visual evidence only. Be conservative when unsure.',
           },
           { type: 'image_url', image_url: { url: base64Image } },
         ],
       },
     ];
 
-    const content = await callMySecureAPI(messages, true);
-    return JSON.parse(content);
+    const content = await callMySecureAPI(messages, true, { temperature: 0 });
+    return normalizeIdentifyResult(JSON.parse(content));
   } catch (error) {
     console.error('Identify Error:', error);
     throw new Error('System busy');
