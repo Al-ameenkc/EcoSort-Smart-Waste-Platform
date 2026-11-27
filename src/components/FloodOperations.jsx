@@ -59,7 +59,7 @@ const FloodOperations = () => (
           <MapPin size={16} className="text-[#C3F53C]" />
           <span>
             Spot a blocked drain in our service areas? Use the{' '}
-            <strong className="text-white">Report Drainage Blockage</strong> button on our homepage.
+            <strong className="text-white">Report Blockage</strong> button on our homepage.
           </span>
         </div>
       </div>

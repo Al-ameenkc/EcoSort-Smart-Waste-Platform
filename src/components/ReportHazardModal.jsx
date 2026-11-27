@@ -22,7 +22,7 @@ const ZONE_OPTIONS = getServiceAreaNames();
 
 const REPORT_META = {
   drainage_blockage: {
-    title: 'Report Drainage Blockage',
+    title: 'Report Blockage',
     subtitle: 'Select your area and describe the blocked drainage.',
     icon: Droplets,
     button: 'Submit Drainage Report',

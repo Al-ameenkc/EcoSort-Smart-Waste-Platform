@@ -134,9 +134,6 @@ const Navbar = () => {
                 </div>
                 <div className="flex flex-col justify-center h-full text-left">
                     <span className="font-bold text-sm text-slate-800 leading-tight">Snap-Sort</span>
-                    <span className="text-[10px] font-extrabold text-lime-600 uppercase tracking-wider leading-tight mt-0.5">
-                        AI Powered
-                    </span>
                 </div>
             </button>
           </div>

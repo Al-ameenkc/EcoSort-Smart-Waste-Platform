@@ -192,6 +192,20 @@ const SnapSortSidebar = ({ isOpen, onClose, image }) => {
           {messages.map((msg, index) => {
             if (msg.role === 'scan_result') {
               const analysis = msg.data;
+              const items =
+                Array.isArray(analysis.items) && analysis.items.length > 0
+                  ? analysis.items
+                  : [
+                      {
+                        itemName: analysis.itemName,
+                        isRecyclable: analysis.isRecyclable,
+                        confidence: analysis.confidence,
+                        reasoning: analysis.reasoning,
+                        handlingTips: analysis.handlingTips,
+                      },
+                    ];
+              const recyclableCount = items.filter((i) => i.isRecyclable).length;
+
               return (
                 <div
                   key={index}
@@ -209,53 +223,86 @@ const SnapSortSidebar = ({ isOpen, onClose, image }) => {
                       <ScanSearch size={16} />
                     </div>
                     <div className="w-[95%] bg-white rounded-2xl rounded-tl-none shadow-lg overflow-hidden border border-slate-100 ring-1 ring-slate-100">
-                      <div
-                        className={`px-5 py-4 border-b flex items-center gap-3 ${
-                          analysis.isRecyclable
-                            ? 'bg-green-50/80 border-green-100'
-                            : 'bg-orange-50/80 border-orange-100'
-                        }`}
-                      >
-                        {analysis.isRecyclable ? (
-                          <CheckCircle className="text-green-600 shrink-0" size={22} />
-                        ) : (
-                          <AlertTriangle className="text-orange-600 shrink-0" size={22} />
+                      <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/80">
+                        <h4 className="font-bold text-sm text-slate-900">
+                          {items.length === 1
+                            ? items[0].itemName
+                            : `${items.length} items detected`}
+                        </h4>
+                        <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500 mt-0.5">
+                          {items.length === 1
+                            ? `${items[0].isRecyclable ? 'Recyclable' : 'Non-Recyclable'} • ${items[0].confidence}% Match`
+                            : `${recyclableCount} recyclable · ${items.length - recyclableCount} not recyclable`}
+                        </p>
+                        {analysis.summary && items.length > 1 && (
+                          <p className="text-xs text-slate-500 mt-2 leading-relaxed">{analysis.summary}</p>
                         )}
-                        <div>
-                          <h4
-                            className={`font-bold text-sm ${
-                              analysis.isRecyclable ? 'text-green-900' : 'text-orange-900'
-                            }`}
-                          >
-                            {analysis.itemName}
-                          </h4>
-                          <p
-                            className={`text-[10px] font-medium uppercase tracking-wide ${
-                              analysis.isRecyclable ? 'text-green-700' : 'text-orange-700'
-                            }`}
-                          >
-                            {analysis.isRecyclable ? 'Recyclable' : 'Non-Recyclable'} •{' '}
-                            {analysis.confidence}% Match
-                          </p>
-                        </div>
                       </div>
-                      <div className="p-5 space-y-4">
-                        <p className="text-sm text-slate-600 leading-relaxed">{analysis.reasoning}</p>
-                        {analysis.handlingTips?.length > 0 && (
-                          <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
-                            <h5 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-3">
-                              Recycling Guidelines
-                            </h5>
-                            <ul className="space-y-2">
-                              {analysis.handlingTips.map((tip, idx) => (
-                                <li key={idx} className="flex items-start gap-2 text-xs text-slate-600">
-                                  <div className="min-w-[4px] h-[4px] rounded-full bg-green-500 mt-1.5"></div>
-                                  <span>{tip}</span>
-                                </li>
-                              ))}
-                            </ul>
+
+                      <div className="p-4 space-y-3">
+                        {items.map((item, itemIdx) => (
+                          <div
+                            key={itemIdx}
+                            className={`rounded-xl border p-4 ${
+                              item.isRecyclable
+                                ? 'bg-green-50/60 border-green-100'
+                                : 'bg-orange-50/60 border-orange-100'
+                            }`}
+                          >
+                            <div className="flex items-start gap-3">
+                              {item.isRecyclable ? (
+                                <CheckCircle className="text-green-600 shrink-0 mt-0.5" size={18} />
+                              ) : (
+                                <AlertTriangle className="text-orange-600 shrink-0 mt-0.5" size={18} />
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-2">
+                                  <h5
+                                    className={`font-bold text-sm ${
+                                      item.isRecyclable ? 'text-green-900' : 'text-orange-900'
+                                    }`}
+                                  >
+                                    {item.itemName}
+                                  </h5>
+                                  <span
+                                    className={`shrink-0 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${
+                                      item.isRecyclable
+                                        ? 'bg-green-100 text-green-700'
+                                        : 'bg-orange-100 text-orange-700'
+                                    }`}
+                                  >
+                                    {item.isRecyclable ? 'Recyclable' : 'Not recyclable'}
+                                  </span>
+                                </div>
+                                <p
+                                  className={`text-[10px] font-medium mt-1 ${
+                                    item.isRecyclable ? 'text-green-700' : 'text-orange-700'
+                                  }`}
+                                >
+                                  {item.confidence}% Match
+                                </p>
+                                {item.reasoning && (
+                                  <p className="text-xs text-slate-600 leading-relaxed mt-2">
+                                    {item.reasoning}
+                                  </p>
+                                )}
+                                {item.handlingTips?.length > 0 && (
+                                  <ul className="mt-2 space-y-1">
+                                    {item.handlingTips.map((tip, tipIdx) => (
+                                      <li
+                                        key={tipIdx}
+                                        className="flex items-start gap-2 text-xs text-slate-600"
+                                      >
+                                        <div className="min-w-[4px] h-[4px] rounded-full bg-green-500 mt-1.5"></div>
+                                        <span>{tip}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        )}
+                        ))}
                       </div>
                     </div>
                   </div>

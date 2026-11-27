@@ -12,7 +12,7 @@ const Home = () => {
   return (
     <PageWrapper>
       {/* Kept your padding preference */}
-      <main className="pt-48 px-4 md:px-6 max-w-7xl mx-auto">
+      <main className="pt-32 md:pt-48 px-4 md:px-6 max-w-7xl mx-auto">
         
         <Reveal>
           <Hero />

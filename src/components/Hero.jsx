@@ -117,7 +117,7 @@ const Hero = () => {
         
         {/* --- MOBILE ICONS ROW (Visible only on Mobile) --- */}
         {/* Added h-24 and items-center to contain the large scaling without layout shifts */}
-        <div className="flex lg:hidden gap-4 sm:gap-6 mb-8 justify-center w-full items-center h-24 px-2 sm:px-4">
+        <div className="flex lg:hidden gap-4 sm:gap-6 mb-6 justify-center w-full items-center h-20 px-2 sm:px-4">
             <button 
                 onClick={() => handleManualSlide(0)}
                 // UPDATED CLASSNAMES: Added scale-125/scale-90, opacity, and stronger rings

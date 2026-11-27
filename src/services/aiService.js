@@ -47,21 +47,36 @@ You are Eco-AI, the official assistant for KanemWaste, a smart waste management 
 const SNAP_SORT_INSTRUCTION = `You are SnapSort, a waste identification assistant for KanemWaste in Abuja, Nigeria.
 Analyze the uploaded image carefully and return ONLY valid JSON.
 
-Required keys:
-- itemName (string): specific name of the waste item
-- isRecyclable (boolean)
-- reasoning (string): brief explanation of what you see and why
-- handlingTips (string array): practical recycling/disposal tips for Nigeria
-- confidenceFactors (object): honest 0-1 scores based ONLY on what is visible
-  - imageClarity: 1 = sharp/well-lit, 0 = blurry/dark/noisy
-  - identificationCertainty: 1 = you are sure of the exact item, 0 = guessing among several possibilities
-  - keyFeatureVisibility: 1 = logos/labels/shape clearly visible, 0 = occluded/partial/unclear
+CRITICAL — multi-item rule:
+- Identify EVERY distinct waste item visible in the image (not just the most prominent one).
+- If there is only one item, still return an items array with one entry.
+- Do not merge different items into one name.
 
-Confidence rules:
-- Score each factor independently from visual evidence. Do NOT invent high scores.
-- If the image is unclear, partial, or ambiguous, lower identificationCertainty.
+Required shape:
+{
+  "items": [
+    {
+      "itemName": "specific name",
+      "isRecyclable": true/false,
+      "reasoning": "what you see and why it is/isn't recyclable",
+      "handlingTips": ["practical tip for Nigeria"],
+      "confidenceFactors": {
+        "imageClarity": 0-1,
+        "identificationCertainty": 0-1,
+        "keyFeatureVisibility": 0-1
+      }
+    }
+  ],
+  "summary": "one short sentence about the overall scan"
+}
+
+Confidence factor rules:
+- imageClarity: 1 = sharp/well-lit, 0 = blurry/dark/noisy
+- identificationCertainty: 1 = sure of the exact item, 0 = guessing
+- keyFeatureVisibility: 1 = logos/labels/shape clear, 0 = occluded/partial
+- Score from visual evidence only. Do NOT invent high scores.
 - Do NOT output a top-level "confidence" field — it is computed from confidenceFactors.
-Focus on PET bottles, plastics, cartons, and common household waste in Nigeria.`;
+Focus on PET bottles, plastics, cartons, organics, metals, and common household waste in Nigeria.`;
 
 /** Deterministic match % from model visual-evidence factors (not a free-form guess). */
 export const computeMatchConfidence = (factors = {}) => {
@@ -84,21 +99,49 @@ export const computeMatchConfidence = (factors = {}) => {
   return Math.round(Math.min(99, Math.max(1, raw * 100)));
 };
 
-const normalizeIdentifyResult = (parsed) => {
-  const factors = parsed.confidenceFactors || {};
-  const confidence = computeMatchConfidence(factors);
-
+const normalizeItem = (item = {}) => {
+  const factors = item.confidenceFactors || {};
   return {
-    itemName: parsed.itemName || 'Unknown item',
-    isRecyclable: Boolean(parsed.isRecyclable),
-    reasoning: parsed.reasoning || '',
-    handlingTips: Array.isArray(parsed.handlingTips) ? parsed.handlingTips : [],
+    itemName: item.itemName || 'Unknown item',
+    isRecyclable: Boolean(item.isRecyclable),
+    reasoning: item.reasoning || '',
+    handlingTips: Array.isArray(item.handlingTips) ? item.handlingTips : [],
     confidenceFactors: {
       imageClarity: Number(factors.imageClarity) || 0,
       identificationCertainty: Number(factors.identificationCertainty) || 0,
       keyFeatureVisibility: Number(factors.keyFeatureVisibility) || 0,
     },
-    confidence,
+    confidence: computeMatchConfidence(factors),
+  };
+};
+
+const normalizeIdentifyResult = (parsed) => {
+  // Prefer items[]; fall back to legacy single-item JSON
+  let rawItems = Array.isArray(parsed.items) ? parsed.items : null;
+  if (!rawItems?.length && parsed.itemName) {
+    rawItems = [parsed];
+  }
+  if (!rawItems?.length) {
+    rawItems = [{ itemName: 'Unknown item', isRecyclable: false, reasoning: parsed.summary || '' }];
+  }
+
+  const items = rawItems.map(normalizeItem);
+  const recyclableCount = items.filter((i) => i.isRecyclable).length;
+  const primary = items[0];
+
+  return {
+    items,
+    itemCount: items.length,
+    itemName:
+      items.length === 1
+        ? primary.itemName
+        : `${items.length} items (${recyclableCount} recyclable)`,
+    isRecyclable: items.every((i) => i.isRecyclable),
+    reasoning: parsed.summary || items.map((i) => i.reasoning).filter(Boolean).join(' '),
+    handlingTips: items.flatMap((i) => i.handlingTips).slice(0, 8),
+    confidenceFactors: primary.confidenceFactors,
+    confidence: Math.round(items.reduce((sum, i) => sum + i.confidence, 0) / items.length),
+    summary: parsed.summary || '',
   };
 };
 
@@ -198,7 +241,7 @@ export const identifyWaste = async (imageInput) => {
         content: [
           {
             type: 'text',
-            text: 'Identify this waste item from the image. Return JSON with itemName, isRecyclable, reasoning, handlingTips, and confidenceFactors { imageClarity, identificationCertainty, keyFeatureVisibility } each from 0 to 1 based on visual evidence only. Be conservative when unsure.',
+            text: 'Identify EVERY distinct waste item visible in this image. Return JSON with an "items" array (one entry per item) and a short "summary". Each item needs itemName, isRecyclable, reasoning, handlingTips, and confidenceFactors { imageClarity, identificationCertainty, keyFeatureVisibility } from 0 to 1 based on visual evidence only. Be conservative when unsure.',
           },
           { type: 'image_url', image_url: { url: base64Image } },
         ],
@@ -215,9 +258,18 @@ export const identifyWaste = async (imageInput) => {
 
 export const chatAboutWaste = async (message, context, options = {}) => {
   try {
-    const contextString = context.itemName
-      ? `User is currently looking at: ${context.itemName}.`
-      : 'General recycling question.';
+    let contextString = 'General recycling question.';
+    if (Array.isArray(context.items) && context.items.length > 0) {
+      const listed = context.items
+        .map(
+          (item) =>
+            `${item.itemName} (${item.isRecyclable ? 'recyclable' : 'non-recyclable'}, ${item.confidence}% match)`
+        )
+        .join('; ');
+      contextString = `User scanned ${context.items.length} item(s): ${listed}.`;
+    } else if (context.itemName) {
+      contextString = `User is currently looking at: ${context.itemName}.`;
+    }
 
     const messages = [
       { role: 'system', content: SYSTEM_INSTRUCTION },

@@ -95,7 +95,7 @@ const BentoGrid = () => {
               onClick={() => setHazardModal('drainage_blockage')}
               className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors"
             >
-              <Droplets size={14} /> Report Drainage Blockage
+              <Droplets size={14} /> Report Blockage
             </button>
             <button
               type="button"
