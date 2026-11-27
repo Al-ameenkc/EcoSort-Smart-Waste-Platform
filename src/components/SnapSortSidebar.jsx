@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Bot, CheckCircle, AlertTriangle, Loader2, Send, RefreshCw, User } from 'lucide-react';
+import { X, ScanSearch, CheckCircle, AlertTriangle, Loader2, Send, RefreshCw, User } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { identifyWaste, chatAboutWaste, isAiRequestInFlight } from '../services/aiService';
 import imageCompression from 'browser-image-compression';
@@ -153,7 +153,7 @@ const SnapSortSidebar = ({ isOpen, onClose, image }) => {
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white/90 backdrop-blur-md sticky top-0 z-20">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#1a4032] flex items-center justify-center text-[#C3F53C] shadow-sm">
-              <Bot size={20} />
+              <ScanSearch size={20} />
             </div>
             <div>
               <h3 className="font-bold text-slate-900">Snap-Sort AI</h3>
@@ -206,7 +206,7 @@ const SnapSortSidebar = ({ isOpen, onClose, image }) => {
 
                   <div className="flex flex-col items-start gap-2">
                     <div className="w-8 h-8 rounded-full bg-[#1a4032] flex items-center justify-center text-[#C3F53C] mb-1">
-                      <Bot size={16} />
+                      <ScanSearch size={16} />
                     </div>
                     <div className="w-[95%] bg-white rounded-2xl rounded-tl-none shadow-lg overflow-hidden border border-slate-100 ring-1 ring-slate-100">
                       <div
@@ -283,7 +283,7 @@ const SnapSortSidebar = ({ isOpen, onClose, image }) => {
               >
                 {msg.role === 'bot' && (
                   <div className="w-8 h-8 rounded-full bg-[#1a4032] flex items-center justify-center text-[#C3F53C] shrink-0">
-                    <Bot size={16} />
+                    <ScanSearch size={16} />
                   </div>
                 )}
                 <div
@@ -330,7 +330,7 @@ const SnapSortSidebar = ({ isOpen, onClose, image }) => {
               )}
               <div className="flex flex-col items-start gap-2">
                 <div className="w-8 h-8 rounded-full bg-[#1a4032] flex items-center justify-center text-[#C3F53C] mb-1">
-                  <Bot size={16} />
+                  <ScanSearch size={16} />
                 </div>
                 <div className="bg-white px-5 py-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 text-slate-600 text-sm flex items-center gap-3">
                   <Loader2 className="animate-spin text-green-600" size={18} />
@@ -343,7 +343,7 @@ const SnapSortSidebar = ({ isOpen, onClose, image }) => {
           {isChatting && (
             <div className="flex gap-2 animate-in fade-in">
               <div className="w-8 h-8 rounded-full bg-[#1a4032] flex items-center justify-center text-[#C3F53C]">
-                <Bot size={16} />
+                <ScanSearch size={16} />
               </div>
               <div className="bg-slate-100 px-4 py-2 rounded-full border border-slate-200">
                 <Loader2 className="animate-spin text-slate-400" size={16} />

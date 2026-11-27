@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Leaf, Recycle, Bot, AlertTriangle, Droplets, Waves } from 'lucide-react';
+import { Leaf, Recycle, AlertTriangle, Droplets, Waves } from 'lucide-react';
 import logo from '../assets/kanem-logo.png'; 
 import communityImg from '../assets/community.jpg'; 
 import JoinUsModal from './JoinUsModal'; 
@@ -120,7 +120,7 @@ const BentoGrid = () => {
          </div>
          <div className="relative z-10 flex flex-col items-center">
             <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm mb-3 group-hover:rotate-12 transition-transform">
-                 <Bot size={24} className="text-slate-800" />
+                 <Leaf size={24} className="text-slate-800" />
             </div>
             {/* UPDATED NAME HERE */}
             <h4 className="font-bold text-slate-900 text-sm leading-tight mb-1">Eco-Ai</h4>

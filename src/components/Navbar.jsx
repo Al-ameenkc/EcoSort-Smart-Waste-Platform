@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import logo from '../assets/kanem-logo.png'; 
-import { Home as HomeIcon, Leaf, Truck, Camera } from 'lucide-react'; 
+import { Home as HomeIcon, Leaf, Truck, ScanSearch } from 'lucide-react'; 
 import NavPill from './NavPill'; 
 import SnapSortModal from './SnapSortModal'; 
 import SnapSortSidebar from './SnapSortSidebar'; 
@@ -130,7 +130,7 @@ const Navbar = () => {
                 `}</style>
                 <div className="w-10 h-10 rounded-full bg-[#F1FCC2]/80 backdrop-blur-sm flex items-center justify-center relative overflow-visible shadow-inner">
                     <div className="absolute inset-0 rounded-full bg-[#C3F53C] opacity-40 animate-ping"></div>
-                    <Camera size={18} className="text-lime-700 relative z-10 animate-heartbeat" />
+                    <ScanSearch size={18} className="text-lime-700 relative z-10 animate-heartbeat" />
                 </div>
                 <div className="flex flex-col justify-center h-full text-left">
                     <span className="font-bold text-sm text-slate-800 leading-tight">Snap-Sort</span>
@@ -189,8 +189,8 @@ const Navbar = () => {
             </Link>
             
             <button onClick={() => { closeMobileMenu(); handleSnapSortClick(); }} className="w-full flex items-center gap-4 pl-2 pr-6 py-2 rounded-full bg-[#F1FCC2] border border-[#C3F53C] text-[#1a4032] shadow-sm hover:shadow-md transition-all group">
-                <div className="w-12 h-12 rounded-full bg-[#C3F53C] flex items-center justify-center text-[#1a4032] shadow-inner group-hover:scale-110 transition-transform"><Camera size={22} /></div>
-                <div className="flex flex-col text-left"><span className="font-bold text-lg leading-none">Snap-Sort AI</span><span className="text-[11px] font-bold uppercase tracking-wider text-green-700">Scanner Ready</span></div>
+                <div className="w-12 h-12 rounded-full bg-[#C3F53C] flex items-center justify-center text-[#1a4032] shadow-inner group-hover:scale-110 transition-transform"><ScanSearch size={22} /></div>
+                <div className="flex flex-col text-left"><span className="font-bold text-lg leading-none">Snap-Sort AI</span></div>
             </button>
 
             <div className="pt-4 border-t border-slate-100 mt-2 pb-10">

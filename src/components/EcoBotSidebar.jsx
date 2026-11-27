@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Bot, Send, Sparkles, Loader2, Camera, Truck, Info, ExternalLink } from 'lucide-react';
+import { X, Leaf, Send, Sparkles, Loader2, Camera, Truck, Info, ExternalLink } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { chatAboutWaste, isAiRequestInFlight } from '../services/aiService';
 import { useNavigate } from 'react-router-dom';
@@ -153,7 +153,7 @@ const EcoBotSidebar = ({ isOpen, onClose }) => {
         <div className="p-6 bg-[#1a4032] text-white flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md border border-white/20">
-              <Bot size={20} className="text-[#C3F53C]" />
+              <Leaf size={20} className="text-[#C3F53C]" />
             </div>
             <div>
               <h3 className="font-bold text-lg leading-tight">Eco-AI</h3>
@@ -188,7 +188,7 @@ const EcoBotSidebar = ({ isOpen, onClose }) => {
             >
               {msg.type === 'bot' && (
                 <div className="w-8 h-8 bg-[#F1FCC2] rounded-full flex items-center justify-center mr-2 mt-1 shrink-0">
-                  <Bot size={14} className="text-[#1a4032]" />
+                  <Leaf size={14} className="text-[#1a4032]" />
                 </div>
               )}
 
@@ -202,7 +202,7 @@ const EcoBotSidebar = ({ isOpen, onClose }) => {
           {isTyping && (
             <div className="flex justify-start animate-in fade-in">
               <div className="w-8 h-8 bg-[#F1FCC2] rounded-full flex items-center justify-center mr-2 mt-1 shrink-0">
-                <Bot size={14} className="text-[#1a4032]" />
+                <Leaf size={14} className="text-[#1a4032]" />
               </div>
               <div className="bg-slate-50 px-4 py-3 rounded-2xl rounded-tl-none border border-slate-200 flex items-center gap-2">
                 <Loader2 size={14} className="animate-spin text-slate-400" />
